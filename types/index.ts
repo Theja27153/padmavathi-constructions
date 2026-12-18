@@ -10,9 +10,9 @@ export interface User {
 }
 
 export interface AuthSession {
-  token: string;
   user: User;
   expiresAt: number;
+  createdInvoices: Invoice[];
 }
 
 export interface DashboardSummary {

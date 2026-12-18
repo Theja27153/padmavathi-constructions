@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, persistSession } from "@/lib/auth";
 import { readJson } from "@/lib/http";
-import { createInvoice, listInvoices, validateInvoiceInput } from "@/lib/mock-db";
+import { createInvoice, listInvoices, validateInvoiceInput, MAX_CREATED_INVOICES } from "@/lib/mock-db";
 
 export async function GET() {
   const session = await getSession();
@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  const invoices = listInvoices(session.user.id);
+  const invoices = listInvoices(session);
   return NextResponse.json({ invoices });
 }
 
@@ -29,6 +29,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: result.error }, { status: 400 });
   }
 
-  const invoice = createInvoice({ workerId: session.user.id, ...result.value });
+  if (session.createdInvoices.length >= MAX_CREATED_INVOICES) {
+    return NextResponse.json({ message: "Demo limit reached. Sign out and start a new session to create more invoices." }, { status: 409 });
+  }
+  const invoice = createInvoice(session, result.value);
+  if (!await persistSession({ ...session, createdInvoices: [invoice, ...session.createdInvoices] })) {
+    return NextResponse.json({ message: "Demo session storage is full. Try fewer or shorter line items." }, { status: 409 });
+  }
   return NextResponse.json({ invoice }, { status: 201 });
 }

@@ -24,8 +24,7 @@ export const Footer = () => (
           2018.
         </p>
         <p className="text-xs text-slate-500">
-          2-10-879/10 S.S Residency, Jyothinagar Karimnagar • +91 83743 66153 •
-          padmavathiconstructions18@gmail.com
+          Portfolio demo · Karimnagar, Telangana
         </p>
       </div>
       <div>
@@ -39,21 +38,9 @@ export const Footer = () => (
         </div>
       </div>
       <div>
-        <h4 className="font-semibold text-slate-900">Stay informed</h4>
-        <p className="mt-3 text-sm text-slate-600">
-          Subscribe for project updates, career opportunities, and technology launches.
-        </p>
-        <form className="mt-4 flex gap-2">
-          <input
-            type="email"
-            placeholder="Email address"
-            className="flex-1 rounded-full border border-slate-200 px-4 py-2 text-sm outline-none focus:border-[var(--color-burgundy)]"
-            aria-label="Email address"
-          />
-          <button className="rounded-full bg-[var(--color-burgundy)] px-4 py-2 text-sm font-semibold text-white">
-            Subscribe
-          </button>
-        </form>
+        <h4 className="font-semibold text-slate-900">Try the portal</h4>
+        <p className="mt-3 text-sm text-slate-600">Explore sample invoices and profile editing in a temporary demo workspace.</p>
+        <Link href="/login" className="mt-4 inline-block font-semibold text-[var(--color-burgundy)]">Open demo portal →</Link>
       </div>
     </div>
     <div className="border-t border-white/60 bg-white py-4 text-center text-xs text-slate-500">

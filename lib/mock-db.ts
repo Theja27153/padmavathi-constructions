@@ -4,30 +4,14 @@ import { users as seedUsers } from "@/data/users";
 import { AuthSession, DashboardSummary, Invoice, InvoiceItem, User } from "@/types";
 import { generateInvoiceNumber } from "./utils";
 
-// Route handlers and server components are compiled into separate bundles.
-// Keep their demo data in one process-wide store.
-const globals = globalThis as typeof globalThis & {
-  padmavathiDemoStore?: {
-    invoices: Invoice[];
-    users: User[];
-    sessions: Map<string, AuthSession>;
-  };
-};
+export const listInvoices = (session: AuthSession) =>
+  [...session.createdInvoices, ...seedInvoices.filter((invoice) => invoice.workerId === session.user.id)];
 
-export const demoStore = globals.padmavathiDemoStore ??= {
-  invoices: [...seedInvoices],
-  users: seedUsers.map((user) => ({ ...user })),
-  sessions: new Map<string, AuthSession>(),
-};
-const users = demoStore.users;
+export const getInvoiceById = (session: AuthSession, id: string) =>
+  listInvoices(session).find((invoice) => invoice.id === id);
 
-export const listInvoices = (workerId?: string) =>
-  workerId
-    ? demoStore.invoices.filter((invoice) => invoice.workerId === workerId)
-    : demoStore.invoices;
-
-export const getInvoiceById = (id: string) =>
-  demoStore.invoices.find((invoice) => invoice.id === id);
+export const MAX_CREATED_INVOICES = 2;
+export const MAX_LINE_ITEMS = 3;
 
 export type InvoiceInput = {
   clientName: string;
@@ -52,13 +36,18 @@ export const validateInvoiceInput = (payload: unknown): ValidationResult => {
   const p = payload as Record<string, unknown>;
 
   for (const field of ["clientName", "projectName", "serviceCategory", "date"] as const) {
-    if (!isNonEmptyString(p[field])) {
-      return { ok: false, error: `${field} is required.` };
+    if (!isNonEmptyString(p[field]) || p[field].trim().length > 60) {
+      return { ok: false, error: `${field} is required (max 60 characters).` };
     }
   }
 
-  const gstRate = p.gstRate === undefined ? 18 : Number(p.gstRate);
-  if (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
+  const date = p.date as string;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date) {
+    return { ok: false, error: "Enter a valid invoice date." };
+  }
+  const gstRate = p.gstRate === undefined ? 18 : p.gstRate;
+  if (typeof gstRate !== "number" || !Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
     return { ok: false, error: "gstRate must be between 0 and 100." };
   }
 
@@ -66,32 +55,29 @@ export const validateInvoiceInput = (payload: unknown): ValidationResult => {
     return { ok: false, error: "At least one line item is required." };
   }
 
+  if (p.items.length > MAX_LINE_ITEMS) return { ok: false, error: "A demo invoice supports up to three line items." };
   const items: InvoiceItem[] = [];
   for (const [index, raw] of p.items.entries()) {
     const item = (raw ?? {}) as Record<string, unknown>;
-    const quantity = Number(item.quantity);
-    const rate = Number(item.rate);
-    if (!isNonEmptyString(item.description)) {
-      return { ok: false, error: `Item ${index + 1}: description is required.` };
+    const quantity = item.quantity;
+    const rate = item.rate;
+    if (!isNonEmptyString(item.description) || item.description.trim().length > 60) {
+      return { ok: false, error: `Item ${index + 1}: description is required (max 60 characters).` };
     }
-    if (!Number.isFinite(quantity) || quantity <= 0) {
-      return { ok: false, error: `Item ${index + 1}: quantity must be greater than 0.` };
+    if (typeof quantity !== "number" || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000) {
+      return { ok: false, error: `Item ${index + 1}: quantity must be between 0 and 1,000,000.` };
     }
-    if (!Number.isFinite(rate) || rate < 0) {
-      return { ok: false, error: `Item ${index + 1}: rate must be 0 or more.` };
+    if (typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 1_000_000) {
+      return { ok: false, error: `Item ${index + 1}: rate must be 0 to 1,000,000.` };
     }
     items.push({
-      id: isNonEmptyString(item.id) ? item.id : crypto.randomUUID(),
+      id: crypto.randomUUID(),
       description: item.description.trim(),
       quantity,
       rate,
       amount: 0, // recomputed in createInvoice
     });
   }
-
-  const attachments = Array.isArray(p.attachments)
-    ? p.attachments.filter((a): a is string => typeof a === "string")
-    : [];
 
   return {
     ok: true,
@@ -102,33 +88,33 @@ export const validateInvoiceInput = (payload: unknown): ValidationResult => {
       date: (p.date as string).trim(),
       gstRate,
       items,
-      attachments,
+      attachments: [],
     },
   };
 };
 
-export const createInvoice = (payload: InvoiceInput & { workerId: string }) => {
+export const createInvoice = (session: AuthSession, payload: InvoiceInput) => {
   // Never trust client-supplied amounts: recompute every line and the totals server-side.
   const items = payload.items.map((item) => ({ ...item, amount: item.quantity * item.rate }));
   const subtotal = items.reduce((acc, item) => acc + item.amount, 0);
   const total = Math.round(subtotal * (1 + payload.gstRate / 100));
   const invoice: Invoice = {
     id: crypto.randomUUID(),
-    number: generateInvoiceNumber(demoStore.invoices.length),
+    number: generateInvoiceNumber(seedInvoices.length + session.createdInvoices.length),
     status: "Pending",
     notes: "Submitted via worker portal",
     ...payload,
+    workerId: session.user.id,
     items,
     subtotal,
     total,
   };
 
-  demoStore.invoices = [invoice, ...demoStore.invoices];
   return invoice;
 };
 
-export const getDashboardSummary = (workerId: string): DashboardSummary => {
-  const workerInvoices = listInvoices(workerId);
+export const getDashboardSummary = (session: AuthSession): DashboardSummary => {
+  const workerInvoices = listInvoices(session);
   return {
     totalInvoices: workerInvoices.length,
     pending: workerInvoices.filter((i) => i.status === "Pending").length,
@@ -141,16 +127,14 @@ type ProfileUpdate = Partial<Pick<User, "name" | "email" | "role" | "department"
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-/** Update a worker's editable profile fields. Never returns the stored password. */
-export const updateWorkerProfile = (userId: string, data: ProfileUpdate) => {
-  const userIndex = users.findIndex((user) => user.id === userId);
-  if (userIndex === -1) return null;
-  const { name, role, department } = { ...users[userIndex], ...data };
-  const email = normalizeEmail(data.email ?? users[userIndex].email);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
-  if (users.some((user) => user.id !== userId && normalizeEmail(user.email) === email)) {
+/** Update the session profile without mutating global demo credentials. */
+export const updateWorkerProfile = (user: User, data: ProfileUpdate) => {
+  const { id, name, role, department } = { ...user, ...data };
+  const email = normalizeEmail(data.email ?? user.email);
+  if (![name, role, department].every((value) => value.trim() && value.length <= 60)) return null;
+  if (email.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (seedUsers.some((candidate) => candidate.id !== id && normalizeEmail(candidate.email) === email)) {
     return null;
   }
-  users[userIndex] = { ...users[userIndex], name, email, role, department };
-  return { id: userId, name, email, role, department };
+  return { id, name, email, role, department };
 };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getDashboardSummary, listInvoices } from "@/lib/mock-db";
 import { StatCard } from "@/components/ui/StatCard";
@@ -10,11 +11,11 @@ export default async function DashboardPage() {
   const session = await getSession();
 
   if (!session || !session.user) {
-    return null;   // You can redirect to login if needed
+    redirect("/login?reason=unauthorized");
   }
 
-  const summary = getDashboardSummary(session.user.id);  // now works
-  const invoices = listInvoices(session.user.id).slice(0, 4);
+  const summary = getDashboardSummary(session);
+  const invoices = listInvoices(session).slice(0, 4);
 
   return (
     <div className="space-y-10">
@@ -30,7 +31,7 @@ export default async function DashboardPage() {
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Recent invoices</h2>
             <p className="text-sm text-slate-500">
-              Track submissions and statuses in real time.
+              Review sample submissions and statuses.
             </p>
           </div>
           <div className="flex gap-3">

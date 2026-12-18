@@ -9,7 +9,7 @@ export default async function InvoiceListPage() {
   const session = await getSession(); // ← await added
   if (!session || !session.user) return null; // ← safe check
 
-  const invoices = listInvoices(session.user.id);
+  const invoices = listInvoices(session);
 
   return (
     <div className="space-y-6">

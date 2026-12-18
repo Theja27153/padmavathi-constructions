@@ -3,17 +3,17 @@ import { User } from "@/types";
 export const users: User[] = [
   {
     id: "worker-001",
-    name: "Harsha Venkatesh",
-    email: "harsha@padmavathi.co",
-    password: "build@123",
+    name: "Demo Operations Worker",
+    email: "operations@example.com",
+    password: "demo-operations",
     role: "Senior Operations Specialist",
     department: "Construction Support",
   },
   {
     id: "worker-002",
-    name: "Srilatha Devi",
-    email: "srilatha@padmavathi.co",
-    password: "ops@123",
+    name: "Demo Finance Worker",
+    email: "finance@example.com",
+    password: "demo-finance",
     role: "Finance Coordinator",
     department: "Central Operations",
   },

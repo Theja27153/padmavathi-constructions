@@ -36,7 +36,12 @@ export default async function PortalLayout({ children }: { children: ReactNode }
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-10">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-10">
+        <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
+          Demo workspace. Use fictional data only. Your changes stay in this browser until sign-out or expiry.
+        </p>
+        {children}
+      </main>
     </div>
   );
 }

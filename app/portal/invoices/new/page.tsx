@@ -23,7 +23,6 @@ export default function NewInvoicePage() {
   const [date, setDate] = useState(new Date().toISOString().substring(0, 10));
   const [gstRate, setGstRate] = useState(18);
   const [items, setItems] = useState<InvoiceItemInput[]>([{ ...emptyItem }]);
-  const [supportDocs, setSupportDocs] = useState<FileList | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,7 +46,7 @@ export default function NewInvoicePage() {
     );
   };
 
-  const addItem = () => setItems((prev) => [...prev, { ...emptyItem }]);
+  const addItem = () => setItems((prev) => prev.length < 3 ? [...prev, { ...emptyItem }] : prev);
   const removeItem = (index: number) =>
     setItems((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
 
@@ -59,8 +58,8 @@ export default function NewInvoicePage() {
     if (items.some((item) => !item.description)) {
       nextErrors.items = "Provide a description for each line item";
     }
-    if (items.some((item) => item.quantity <= 0 || item.rate <= 0)) {
-      nextErrors.itemValues = "Quantity and rate must be greater than zero";
+    if (items.some((item) => item.quantity <= 0 || item.rate < 0)) {
+      nextErrors.itemValues = "Quantity must be positive and rate must be nonnegative";
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -83,21 +82,28 @@ export default function NewInvoicePage() {
         id: `item-${index + 1}`,
         amount: item.quantity * item.rate,
       })),
-      attachments: supportDocs ? Array.from(supportDocs).map((file) => file.name) : [],
+      attachments: [],
     };
 
-    const response = await fetch("/api/invoices", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    try {
+      const response = await fetch("/api/invoices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-    setLoading(false);
-    if (response.ok) {
-      setSuccessMessage("Invoice submitted successfully. Redirecting to the list...");
-      setTimeout(() => router.push("/portal/invoices"), 1500);
-    } else {
+      if (response.ok) {
+        setSuccessMessage("Demo invoice created.");
+        router.push("/portal/invoices");
+        router.refresh();
+      } else {
+        const result = await response.json();
+        setErrors({ form: result.message ?? "Unable to submit invoice. Please try again." });
+      }
+    } catch {
       setErrors({ form: "Unable to submit invoice. Please try again." });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -106,8 +112,7 @@ export default function NewInvoicePage() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Raise a new invoice</h1>
         <p className="text-sm text-slate-500">
-          Fill in project, service, and line item information. All submissions are routed to finance
-          for review.
+          Create a sample invoice with up to three line items. Two new invoices can be stored per demo session. Use fictional information only.
         </p>
       </div>
       {errors.form && <p className="text-sm text-[var(--color-burgundy)]">{errors.form}</p>}
@@ -117,6 +122,7 @@ export default function NewInvoicePage() {
           <FormField label="Client name" htmlFor="clientName" required error={errors.clientName}>
             <input
               id="clientName"
+              maxLength={60}
               value={clientName}
               onChange={(event) => setClientName(event.target.value)}
               className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
@@ -125,6 +131,7 @@ export default function NewInvoicePage() {
           <FormField label="Project / Site / Branch" htmlFor="projectName" required error={errors.projectName}>
             <input
               id="projectName"
+              maxLength={60}
               value={projectName}
               onChange={(event) => setProjectName(event.target.value)}
               className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
@@ -168,15 +175,7 @@ export default function NewInvoicePage() {
               className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
             />
           </FormField>
-          <FormField label="Supporting documents" htmlFor="supportingDocs">
-            <input
-              type="file"
-              id="supportingDocs"
-              multiple
-              onChange={(event) => setSupportDocs(event.target.files)}
-              className="w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[var(--color-green)] file:px-5 file:py-2 file:text-sm file:font-semibold file:text-white"
-            />
-          </FormField>
+
         </div>
       </section>
       <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
@@ -187,7 +186,7 @@ export default function NewInvoicePage() {
               Capture description, quantity, and rate for each deliverable.
             </p>
           </div>
-          <Button type="button" variant="secondary" onClick={addItem}>
+          <Button type="button" variant="secondary" onClick={addItem} disabled={items.length >= 3}>
             Add item
           </Button>
         </div>
@@ -202,6 +201,8 @@ export default function NewInvoicePage() {
               className="grid gap-3 rounded-2xl border border-slate-100 p-4 md:grid-cols-[3fr,1fr,1fr,auto]"
             >
               <input
+                aria-label={`Item ${index + 1} description`}
+                maxLength={60}
                 placeholder="Description"
                 value={item.description}
                 onChange={(event) => handleItemChange(index, "description", event.target.value)}
@@ -210,6 +211,8 @@ export default function NewInvoicePage() {
               <input
                 type="number"
                 min={1}
+                max={1000000}
+                aria-label={`Item ${index + 1} quantity`}
                 value={item.quantity}
                 onChange={(event) => handleItemChange(index, "quantity", event.target.value)}
                 className="rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
@@ -217,6 +220,8 @@ export default function NewInvoicePage() {
               <input
                 type="number"
                 min={0}
+                max={1000000}
+                aria-label={`Item ${index + 1} rate`}
                 value={item.rate}
                 onChange={(event) => handleItemChange(index, "rate", event.target.value)}
                 className="rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"

@@ -1,6 +1,6 @@
 # Padmavathi Constructions — Website & Worker Portal
 
-A Next.js app with two parts: a public company website and a login-protected worker portal for creating and tracking invoices.
+A deployable portfolio demonstration combining a public multi-sector company website with an isolated worker portal for creating and tracking sample invoices.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -16,12 +16,12 @@ A local demo is available with the setup below.
 
 ## Features
 
-**Public website**
+**Public website (illustrative data)**
 - Home, About, Services, Careers, and Contact pages, rendered from typed data in `data/`
 - Service enquiry form (`/api/enquiry`) and careers application form (`/api/careers/apply`)
 
 **Worker portal** (`/portal/*`)
-- Email/password sign-in with an HTTP-only session cookie; `middleware.ts` redirects signed-out users to `/login`
+- One-click demo sign-in or example worker credentials with an encrypted HTTP-only session cookie; `proxy.ts` redirects signed-out visitors to `/login`
 - Dashboard with invoice counts by status and recent invoices
 - Invoice list, worker-scoped invoice detail view with browser Print / Save PDF, and a create form with line items and GST
 - Editable profile
@@ -30,10 +30,10 @@ A local demo is available with the setup below.
 
 | Layer | Choice |
 | --- | --- |
-| Framework | Next.js 16 (App Router, Route Handlers, Middleware) |
+| Framework | Next.js 16 (App Router, Route Handlers, Proxy) |
 | UI | React 19, Tailwind CSS 4 |
 | Language | TypeScript (strict) |
-| Data | In-memory mock store (`lib/mock-db.ts`) seeded from `data/` |
+| Data | Immutable fixtures and encrypted session-local state |
 | Testing | Vitest |
 | CI | GitHub Actions — lint, test, build on every push and PR |
 
@@ -47,15 +47,15 @@ app/
   api/           Route handlers: auth, invoices, profile, enquiry, careers
 components/      layout/, ui/, forms/, portal/
 data/            Seed data (services, jobs, invoices, users, company info)
-lib/             auth.ts (sessions), mock-db.ts (data + validation), utils.ts
+lib/             auth.ts (cookies), session-token.ts (encryption), mock-db.ts (data + validation), utils.ts
 types/           Shared TypeScript interfaces
 tests/           Vitest unit tests
-middleware.ts    Portal route protection
+proxy.ts         Portal route protection
 ```
 
 ## Getting started
 
-Requires Node.js 20+.
+Requires Node.js 22.12+ (Node 22.x is the supported deployment target).
 
 ```bash
 npm ci
@@ -73,30 +73,69 @@ npm run dev          # http://localhost:3000
 ### Demo walkthrough
 
 1. Browse the public site at `/`, then open **Worker Login**.
-2. Sign in with one of the seeded demo accounts in [`data/users.ts`](data/users.ts) (fake data, for local demos only).
+2. Choose **Try the demo** for a private sample worker session. Or sign in with either synthetic example account listed below.
 3. From the dashboard, create an invoice at `/portal/invoices/new`, then open it from the invoice list.
+
+### Example credentials
+
+These are public credentials for isolated sample workspaces. They grant no access to real systems.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Operations | operations@example.com | demo-operations |
+| Finance | finance@example.com | demo-finance |
+
+### Deploy on Vercel
+
+1. Import this GitHub repository as a Next.js project on Vercel.
+2. Select Node.js 22.x. Use the default install and build commands.
+3. Generate a random 32-byte secret with `openssl rand -hex 32` and store the result as the server-only environment variable `DEMO_SESSION_SECRET` for Production and Preview.
+4. Deploy. Visit `/login`, select **Try the demo**, and create a sample invoice.
+
+There is no database or external application service. The deployment secret is required at runtime for production and must not be committed or prefixed with `NEXT_PUBLIC_`. A fresh local development server uses a development-only key. To run a local production build:
+
+```bash
+npm run build
+DEMO_SESSION_SECRET="$(openssl rand -hex 32)" npm start
+```
+
+### Session architecture
+
+```text
+Browser → Next.js route handlers / server components → immutable sample fixtures
+   ↕                          ↓
+Encrypted HttpOnly cookie ← session-local profile and created invoices
+```
+
+Every request reconstructs the workspace from a server-authenticated AES-256-GCM cookie. All instances configured with the same deployment secret can read it. The cookie expires in eight hours, uses SameSite=Lax, and is Secure in production. Signing out removes it. Opening a new session starts with clean sample data. Cookie storage is bounded to 3,800 characters. Each visitor can create up to two invoices of three line items. Oversized state is rejected without replacing the previous cookie.
+
+The server recalculates invoice totals, enforces session-local invoice visibility, validates user input and rejects invalid or altered session tokens. Public forms transmit only a demo marker and service or role selection. Entered contact information stays in the page and no CV or attachment is uploaded.
+
+This is a demonstration of session handling and invoice workflows. Session cookies can be replayed until expiry if copied, concurrent tabs can overwrite each other's local changes, and no server-side revocation or durable accounting ledger is provided. Use fictional information only.
 
 ## API notes
 
 | Route | Method | Auth | Notes |
 | --- | --- | --- | --- |
-| `/api/auth/login` | POST | – | Sets the session cookie |
+| `/api/auth/login` | POST | – | Starts an isolated demo session via example credentials or `{"demo":true}` |
 | `/api/auth/logout` | POST | – | Clears the session |
 | `/api/invoices` | GET, POST | Session | POST validates required fields, GST (0–100), and line items; line amounts and totals are recomputed on the server |
-| `/api/profile` | POST | Session | Only `name`, `email`, `role`, `department` can be changed; email must be valid and unique across workers; the password is never returned |
-| `/api/enquiry` | POST | – | Demo endpoint; returns success without storing data |
-| `/api/careers/apply` | POST | – | Demo endpoint; returns success without storing data |
+| `/api/profile` | POST | Session | Only `name`, `email`, `role`, `department` can be changed for the current session; the password is never returned |
+| `/api/enquiry` | POST | – | Accepts only demo requests and returns success without storing data |
+| `/api/careers/apply` | POST | – | Accepts only demo requests and returns success without storing data |
 
 All POST routes return `400` for malformed JSON.
 
+## Verification
+
+`npm run lint`, `npm test`, and `npm run build` check code quality, invoice calculations and validation, session encryption/tampering/expiry, and state isolation. `npm audit` checks dependency advisories. CI runs lint, unit tests, build and the audit on Node.js 22. Dependabot proposes grouped dependency updates for review. The production deployment targets Node 22 as well.
+
 ## Limitations
 
-This is a portfolio/demo project, not a production system:
-
-- **Mock auth.** Demo users and plain-text passwords live in `data/users.ts`; sessions are kept in memory.
-- **No database.** Invoices and profile edits are stored in memory and reset when the server restarts.
-- **No delivery.** Enquiry and careers submissions are not emailed or saved anywhere.
-- **No file uploads.** Invoice attachments are placeholders.
+- No durable database, real authentication, payment flow, or delivery of contact and career submissions.
+- Profile edits are temporary and do not change example login credentials.
+- Invoice attachments, email, and file uploads are outside this demo.
+- Company descriptions, operating metrics, and job listings are illustrative site content for evaluating the implementation.
 
 ## License
 

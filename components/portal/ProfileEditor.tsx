@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/forms/FormField";
 
@@ -14,6 +15,7 @@ interface ProfileEditorProps {
 }
 
 export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
+  const router = useRouter();
   const [formData, setFormData] = useState(initialData);
   const [message, setMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -33,6 +35,7 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
       });
       if (response.ok) {
         setMessage("Profile saved successfully.");
+        router.refresh();
       } else {
         const result = await response.json();
         setMessage(result.message ?? "Unable to save profile.");
@@ -49,14 +52,15 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
       <div>
         <h2 className="text-xl font-semibold text-slate-900">Profile details</h2>
         <p className="text-sm text-slate-500">
-          Keep your communication details updated for faster approvals.
+          Edit your fictional worker profile for this demo session.
         </p>
       </div>
-      {message && <p className="text-sm text-[var(--color-green)]">{message}</p>}
+      {message && <p role="status" className="text-sm text-[var(--color-green)]">{message}</p>}
       <div className="grid gap-6 md:grid-cols-2">
         <FormField label="Full name" htmlFor="name" required>
           <input
             id="name"
+            maxLength={60}
             value={formData.name}
             onChange={(event) => handleChange("name", event.target.value)}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
@@ -66,6 +70,7 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
           <input
             id="email"
             type="email"
+            maxLength={80}
             value={formData.email}
             onChange={(event) => handleChange("email", event.target.value)}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
@@ -74,6 +79,7 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
         <FormField label="Role" htmlFor="role" required>
           <input
             id="role"
+            maxLength={60}
             value={formData.role}
             onChange={(event) => handleChange("role", event.target.value)}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
@@ -82,6 +88,7 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
         <FormField label="Department" htmlFor="department" required>
           <input
             id="department"
+            maxLength={60}
             value={formData.department}
             onChange={(event) => handleChange("department", event.target.value)}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"

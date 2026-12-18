@@ -140,30 +140,23 @@ export default function HomePage() {
         <SectionIntro
           eyebrow="Karimnagar Roots"
           title="Based in Telangana, serving projects nationwide"
-          description="Visit us or schedule an on-site review."
+          description="Illustrative regional business presence."
         />
         <div className="grid gap-6 md:grid-cols-2">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-semibold text-slate-900">Head Office</h3>
             <p className="mt-2 text-sm text-slate-600">
-              Plot 14, Housing Board Colony
-              <br />
-              Karimnagar, Telangana 505001
+              Karimnagar, Telangana, India
             </p>
-            <p className="mt-4 text-sm text-slate-600">
-              +91 90000 12345
-              <br />
-              hello@padmavathi.co
-            </p>
+
             <Link href="/contact" className="mt-6 inline-flex text-sm font-semibold text-[var(--color-burgundy)]">
-              Arrange a visit →
+              View example contact page →
             </Link>
           </div>
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-semibold text-slate-900">Work with us</h3>
             <p className="mt-2 text-sm text-slate-600">
-              Looking for a partner to run multi-city operations or join our team? Share your brief
-              and we will respond within two business days.
+              Explore the sample hiring and service enquiry workflows.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/careers">

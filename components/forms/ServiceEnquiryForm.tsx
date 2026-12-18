@@ -11,14 +11,13 @@ interface ServiceEnquiryFormProps {
 
 export const ServiceEnquiryForm = ({ initialService }: ServiceEnquiryFormProps) => {
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
+    name: "Sample Visitor",
+    email: "visitor@example.com",
+    phone: "0000000000",
     company: "",
     serviceId: initialService ?? serviceCategories[0].id,
-    message: "",
+    message: "Example request for demonstration.",
   });
-  const [attachment, setAttachment] = useState<File | null>(null);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,29 +32,31 @@ export const ServiceEnquiryForm = ({ initialService }: ServiceEnquiryFormProps) 
       return;
     }
     setIsSubmitting(true);
-    const response = await fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...formData,
-        attachment: attachment?.name,
-      }),
-    });
-    setIsSubmitting(false);
-    if (response.ok) {
-      setStatus({ type: "success", message: "Thank you. Our team will connect shortly." });
-      setFormData({ ...formData, name: "", email: "", phone: "", company: "", message: "" });
-      setAttachment(null);
-    } else {
+    try {
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ demo: true, serviceId: formData.serviceId }),
+      });
+      if (response.ok) {
+        setStatus({ type: "success", message: "Demo enquiry accepted. No message was sent." });
+        setFormData({ ...formData, name: "Sample Visitor", email: "visitor@example.com", phone: "0000000000", company: "", message: "Example request for demonstration." });
+      } else {
+        setStatus({ type: "error", message: "Something went wrong. Please try again." });
+      }
+    } catch {
       setStatus({ type: "error", message: "Something went wrong. Please try again." });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h3 className="text-2xl font-semibold text-slate-900">Enquire about a service</h3>
+      <p className="text-sm text-slate-600">Demo only. Text entered here stays on this page and is not transmitted.</p>
       {status && (
-        <p
+        <p role="status"
           className={`text-sm ${
             status.type === "success" ? "text-[var(--color-green)]" : "text-[var(--color-burgundy)]"
           }`}
@@ -114,14 +115,7 @@ export const ServiceEnquiryForm = ({ initialService }: ServiceEnquiryFormProps) 
             ))}
           </select>
         </FormField>
-        <FormField label="Attachment (optional)" htmlFor="service-attachment">
-          <input
-            type="file"
-            id="service-attachment"
-            onChange={(event) => setAttachment(event.target.files?.[0] ?? null)}
-            className="w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[var(--color-green)] file:px-5 file:py-2 file:text-sm file:font-semibold file:text-white"
-          />
-        </FormField>
+
       </div>
       <FormField label="How can we help?" htmlFor="service-message" required>
         <textarea

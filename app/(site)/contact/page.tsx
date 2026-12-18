@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 import { Card } from "@/components/ui/Card";
 import { ServiceEnquiryForm } from "@/components/forms/ServiceEnquiryForm";
@@ -17,8 +16,7 @@ export default function ContactPage() {
           </p>
           <h1 className="text-4xl font-semibold text-slate-900">Let’s build together.</h1>
           <p className="text-base text-slate-600">
-            Share your requirement or proposal. We respond within two working days with next steps
-            and a dedicated point of contact.
+            Explore the example enquiry workflow using fictional contact details.
           </p>
         </div>
       </section>
@@ -27,7 +25,7 @@ export default function ContactPage() {
           <SectionIntro
             eyebrow="Business Enquiry"
             title="Send us a note"
-            description="Use the form or email padmavathiconstructions18@gmail.com"
+            description="Try the sample service enquiry form."
             align="left"
           />
           <div className="mt-6">
@@ -37,18 +35,7 @@ export default function ContactPage() {
         <div className="mt-12 space-y-6 md:mt-0">
           <Card>
             <h3 className="text-xl font-semibold text-slate-900">Visit us</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              2-10-879/10 S.S Residency
-              <br />
-              Jyothinagar Karimnagar
-            </p>
-            <p className="mt-4 text-sm text-slate-600">
-              India: +91 83743 66153
-              <br />
-              USA: +1 209-453-1730
-              <br />
-              Email: padmavathiconstructions18@gmail.com
-            </p>
+            <p className="mt-2 text-sm text-slate-600">Karimnagar, Telangana, India</p>
           </Card>
           <Card>
             <h3 className="text-xl font-semibold text-slate-900">Operating hours</h3>
@@ -63,18 +50,8 @@ export default function ContactPage() {
             </p>
           </Card>
           <Card>
-            <h3 className="text-xl font-semibold text-slate-900">Quick connect</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              WhatsApp: +91 90000 12345
-              <br />
-              Vendor desk: vendors@padmavathi.co
-              <br />
-              Careers: talent@padmavathi.co
-            </p>
-            <div className="mt-4">
-              <p className="mb-2 text-sm font-semibold text-slate-900">Scan to chat</p>
-              <Image src="/qrcode.jpg" alt="WhatsApp QR code" width={128} height={128} className="h-32 w-32 rounded-lg border border-slate-200" />
-            </div>
+            <h3 className="text-xl font-semibold text-slate-900">Demo contact channels</h3>
+            <p className="mt-2 text-sm text-slate-600">This demonstration does not deliver messages or arrange visits.</p>
           </Card>
         </div>
       </section>

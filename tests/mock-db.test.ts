@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { users } from "@/data/users";
+import type { AuthSession } from "@/types";
 import { createInvoice, updateWorkerProfile, validateInvoiceInput } from "@/lib/mock-db";
+
+const session: AuthSession = {
+  user: users[0],
+  expiresAt: Date.now() + 60_000,
+  createdInvoices: [],
+};
 
 const validPayload = {
   clientName: "Acme Builders",
@@ -19,7 +27,7 @@ describe("validateInvoiceInput + createInvoice", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
-    const invoice = createInvoice({ workerId: "worker-001", ...result.value });
+    const invoice = createInvoice(session, result.value);
     expect(invoice.items.map((i) => i.amount)).toEqual([4000, 3000]);
     expect(invoice.subtotal).toBe(7000);
     expect(invoice.total).toBe(8260);
@@ -29,6 +37,9 @@ describe("validateInvoiceInput + createInvoice", () => {
   it.each([
     [{ ...validPayload, clientName: "" }, "clientName"],
     [{ ...validPayload, gstRate: 150 }, "gstRate"],
+    [{ ...validPayload, gstRate: null }, "gstRate"],
+    [{ ...validPayload, date: "2026-02-31" }, "date"],
+    [{ ...validPayload, items: Array(4).fill(validPayload.items[0]) }, "three"],
     [{ ...validPayload, items: [] }, "line item"],
     [{ ...validPayload, items: [{ description: "x", quantity: 0, rate: 1 }] }, "quantity"],
     [{ ...validPayload, items: [{ description: "x", quantity: 1, rate: -5 }] }, "rate"],
@@ -41,14 +52,14 @@ describe("validateInvoiceInput + createInvoice", () => {
 
 describe("updateWorkerProfile", () => {
   it("rejects another worker's email even with different letter case", () => {
-    expect(updateWorkerProfile("worker-001", { email: " SRILATHA@PADMAVATHI.CO " })).toBeNull();
-    expect(updateWorkerProfile("worker-001", { email: "not-an-email" })).toBeNull();
-    const updated = updateWorkerProfile("worker-001", { email: " HARSHA@PADMAVATHI.CO " });
-    expect(updated?.email).toBe("harsha@padmavathi.co");
+    expect(updateWorkerProfile(users[0], { email: " FINANCE@EXAMPLE.COM " })).toBeNull();
+    expect(updateWorkerProfile(users[0], { email: "not-an-email" })).toBeNull();
+    const updated = updateWorkerProfile(users[0], { email: " OPERATIONS@EXAMPLE.COM " });
+    expect(updated?.email).toBe("operations@example.com");
   });
 
   it("never returns the stored password", () => {
-    const updated = updateWorkerProfile("worker-001", { department: "Site Ops" });
+    const updated = updateWorkerProfile(users[0], { department: "Site Ops" });
     expect(updated).not.toBeNull();
     expect(updated).not.toHaveProperty("password");
     expect(updated?.department).toBe("Site Ops");

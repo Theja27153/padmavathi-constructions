@@ -1,12 +1,21 @@
-import crypto from "crypto";
 import { cookies } from "next/headers";
-import { demoStore, normalizeEmail } from "@/lib/mock-db";
+import { users } from "@/data/users";
+import { normalizeEmail } from "@/lib/mock-db";
 import { AuthSession, User } from "@/types";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { openSession, sealSession, SESSION_TTL_MS } from "@/lib/session-token";
 
-const SESSION_DURATION_HOURS = 8;
-const { users, sessions } = demoStore;
-const SESSION_COOKIE = SESSION_COOKIE_NAME;
+function sessionKey(): Buffer {
+  const configured = process.env.DEMO_SESSION_SECRET;
+  if (configured && /^[a-f0-9]{64}$/i.test(configured)) {
+    return Buffer.from(configured, "hex");
+  }
+  // Stable local-only key permits an immediately runnable development demo.
+  if (!configured && process.env.NODE_ENV === "development") {
+    return Buffer.from("local development demo only!!!!!", "utf8");
+  }
+  throw new Error("DEMO_SESSION_SECRET must contain 64 hexadecimal characters.");
+}
 
 export const findUserByEmail = (email: string) =>
   users.find((user) => normalizeEmail(user.email) === normalizeEmail(email));
@@ -17,66 +26,39 @@ export const verifyCredentials = (email: string, password: string) => {
   return user;
 };
 
-const buildSessionPayload = (user: User): AuthSession => ({
-  token: crypto.randomUUID(),
-  user: {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    department: user.department,
-  },
-  expiresAt: Date.now() + SESSION_DURATION_HOURS * 60 * 60 * 1000,
-});
-
-export const persistSession = async (session: AuthSession) => {
-  sessions.set(session.token, session);
-
+export const persistSession = async (session: AuthSession): Promise<boolean> => {
+  const token = sealSession(session, sessionKey());
+  if (!token) return false;
   const cookieStore = await cookies();
-
   cookieStore.set({
-    name: SESSION_COOKIE,
-    value: session.token,
+    name: SESSION_COOKIE_NAME,
+    value: token,
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: SESSION_DURATION_HOURS * 60 * 60,
+    expires: new Date(session.expiresAt),
   });
+  return true;
 };
 
 export const getSession = async (): Promise<AuthSession | null> => {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
-
-  if (!token) return null;
-
-  const session = sessions.get(token);
-
-  if (!session || session.expiresAt < Date.now()) {
-    sessions.delete(token);
-    return null;
-  }
-
-  const user = users.find((candidate) => candidate.id === session.user.id);
-  if (!user) return null;
-  const { id, name, email, role, department } = user;
-  return { ...session, user: { id, name, email, role, department } };
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  return token ? openSession(token, sessionKey()) : null;
 };
 
 export const destroySession = async () => {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
-
-  if (token) {
-    sessions.delete(token);
-  }
-
-  cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete(SESSION_COOKIE_NAME);
 };
 
-export const createSession = async (user: User) => {
-  const session = buildSessionPayload(user);
-  await persistSession(session);
+export const createSession = async ({ id, name, email, role, department }: User) => {
+  const session: AuthSession = {
+    user: { id, name, email, role, department },
+    expiresAt: Date.now() + SESSION_TTL_MS,
+    createdInvoices: [],
+  };
+  if (!await persistSession(session)) throw new Error("Unable to start demo session.");
   return session;
 };

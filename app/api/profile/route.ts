@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, persistSession } from "@/lib/auth";
 import { readJson } from "@/lib/http";
 import { updateWorkerProfile } from "@/lib/mock-db";
 
@@ -26,10 +26,13 @@ export async function POST(request: Request) {
     }
   }
 
-  const updated = updateWorkerProfile(session.user.id, updates);
+  const updated = updateWorkerProfile(session.user, updates);
   if (!updated) {
     return NextResponse.json({ message: "Unable to update profile. Check that the email is valid and not already in use." }, { status: 400 });
   }
 
+  if (!await persistSession({ ...session, user: updated })) {
+    return NextResponse.json({ message: "Demo session storage is full." }, { status: 409 });
+  }
   return NextResponse.json({ user: updated });
 }

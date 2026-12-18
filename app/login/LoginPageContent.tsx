@@ -19,27 +19,34 @@ export default function LoginPageContent() {
 
   const reason = searchParams.get("reason");
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const signIn = async (payload: { email?: string; password?: string; demo?: boolean }) => {
     setError("");
     setIsSubmitting(true);
-
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    setIsSubmitting(false);
-
-    if (response.ok) {
-      router.push("/portal/dashboard");
-      router.refresh();
-    } else {
-      const payload = await response.json();
-      setError(payload.message ?? "Invalid credentials");
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (response.ok) {
+        router.push("/portal/dashboard");
+        router.refresh();
+      } else {
+        const result = await response.json();
+        setError(result.message ?? "Unable to sign in.");
+        setShowToast(true);
+      }
+    } catch {
+      setError("Unable to sign in. Please try again.");
       setShowToast(true);
+    } finally {
+      setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void signIn({ email, password });
   };
 
   return (
@@ -78,7 +85,7 @@ export default function LoginPageContent() {
             <h1 className="mt-2 text-3xl font-semibold text-slate-900">Sign in</h1>
 
             <p className="text-sm text-slate-500">
-              Access invoices, status updates, and internal resources.
+              Explore sample invoices and your editable demo profile.
             </p>
 
             {reason === "unauthorized" && (
@@ -86,6 +93,13 @@ export default function LoginPageContent() {
                 Please log in to reach the portal.
               </p>
             )}
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm text-slate-700">Start a private, temporary demo with sample records. No personal details are needed.</p>
+            <Button type="button" className="w-full justify-center" disabled={isSubmitting} onClick={() => void signIn({ demo: true })}>
+              Try the demo
+            </Button>
           </div>
 
           {/* FORM */}
@@ -115,7 +129,7 @@ export default function LoginPageContent() {
                 >
                   Password
                 </label>
-                <span className="text-slate-400">Forgot password?</span>
+
               </div>
 
               <input
@@ -129,7 +143,7 @@ export default function LoginPageContent() {
             </div>
 
             {error && (
-              <p className="text-xs text-[var(--color-burgundy)]">{error}</p>
+              <p role="alert" className="text-xs text-[var(--color-burgundy)]">{error}</p>
             )}
 
             <Button
@@ -142,7 +156,7 @@ export default function LoginPageContent() {
             </Button>
 
             <p className="text-center text-xs text-slate-500">
-              Need an account? Contact the operations team.
+              Use only the example credentials listed in the project README.
             </p>
           </form>
 

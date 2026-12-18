@@ -7,14 +7,13 @@ import { FormField } from "@/components/forms/FormField";
 
 export const CareerApplicationForm = () => {
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
+    name: "Sample Visitor",
+    email: "visitor@example.com",
+    phone: "0000000000",
     positionId: jobPostings[0].id,
     experienceYears: 1,
-    message: "",
+    message: "Example request for demonstration.",
   });
-  const [resume, setResume] = useState<File | null>(null);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,36 +28,38 @@ export const CareerApplicationForm = () => {
       return;
     }
     setSubmitting(true);
-    const response = await fetch("/api/careers/apply", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...formData,
-        resume: resume?.name,
-      }),
-    });
-    setSubmitting(false);
-    if (response.ok) {
-      setStatus({ type: "success", message: "Application submitted successfully!" });
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        positionId: jobPostings[0].id,
-        experienceYears: 1,
-        message: "",
+    try {
+      const response = await fetch("/api/careers/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ demo: true, positionId: formData.positionId }),
       });
-      setResume(null);
-    } else {
+      if (response.ok) {
+        setStatus({ type: "success", message: "Demo application accepted. No application was sent." });
+        setFormData({
+          name: "Sample Visitor",
+          email: "visitor@example.com",
+          phone: "0000000000",
+          positionId: jobPostings[0].id,
+          experienceYears: 1,
+          message: "Example request for demonstration.",
+        });
+      } else {
+        setStatus({ type: "error", message: "Something went wrong. Please try again." });
+      }
+    } catch {
       setStatus({ type: "error", message: "Something went wrong. Please try again." });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h3 className="text-2xl font-semibold text-slate-900">Apply now</h3>
+      <p className="text-sm text-slate-600">Demo only. Text entered here stays on this page and is not transmitted.</p>
       {status && (
-        <p
+        <p role="status"
           className={`text-sm ${
             status.type === "success" ? "text-[var(--color-green)]" : "text-[var(--color-burgundy)]"
           }`}
@@ -120,14 +121,7 @@ export const CareerApplicationForm = () => {
             required
           />
         </FormField>
-        <FormField label="Upload CV" htmlFor="career-resume">
-          <input
-            type="file"
-            id="career-resume"
-            onChange={(event) => setResume(event.target.files?.[0] ?? null)}
-            className="w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-[var(--color-green)] file:px-5 file:py-2 file:text-sm file:font-semibold file:text-white"
-          />
-        </FormField>
+
       </div>
       <FormField label="Short message" htmlFor="career-message" required>
         <textarea

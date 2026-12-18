@@ -2,14 +2,12 @@ import { NextResponse } from "next/server";
 import { readJson } from "@/lib/http";
 
 export async function POST(request: Request) {
-  const body = await readJson(request);
-  if (!body) {
-    return NextResponse.json({ message: "Invalid JSON body." }, { status: 400 });
+  const body = await readJson<{ demo?: unknown; positionId?: unknown }>(request);
+  if (!body || body.demo !== true || typeof body.positionId !== "string") {
+    return NextResponse.json({ message: "Only demo requests are accepted." }, { status: 400 });
   }
-  // Demo only: avoid logging the body, which contains applicant personal data.
-  console.info("Career application received");
   return NextResponse.json({
     success: true,
-    message: "Application submitted. Our talent team will connect within two business days.",
+    message: "Demo application accepted. No application was sent.",
   });
 }

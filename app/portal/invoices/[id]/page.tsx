@@ -11,7 +11,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const session = await getSession();
   if (!session) redirect("/login");
   const { id } = await params;
-  const invoice = getInvoiceById(id);
+  const invoice = getInvoiceById(session, id);
   if (!invoice || invoice.workerId !== session.user.id) notFound();
 
   return (
