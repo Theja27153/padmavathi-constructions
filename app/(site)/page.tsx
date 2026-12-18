@@ -34,7 +34,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="relative">
+          <div>
             <Card>
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
@@ -60,15 +60,15 @@ export default function HomePage() {
                     </div>
                   ))}
                 </div>
+                <div className="flex items-start gap-4 border-t border-slate-100 pt-4">
+                  <p className="shrink-0 text-sm font-semibold tracking-[0.15em] text-[var(--color-burgundy)]">24/7</p>
+                  <div>
+                    <p className="font-semibold text-slate-900">Command Center</p>
+                    <p className="text-xs text-slate-500">Ops desk for escalations & reporting</p>
+                  </div>
+                </div>
               </div>
             </Card>
-            <div className="absolute -right-6 -top-6 hidden rounded-2xl bg-white/90 p-4 shadow-lg md:block">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--color-burgundy)]">
-                24/7
-              </p>
-              <p className="text-lg font-semibold text-slate-900">Command Center</p>
-              <p className="text-xs text-slate-500">Ops desk for escalations & reporting</p>
-            </div>
           </div>
         </div>
       </section>
