@@ -139,11 +139,18 @@ export const getDashboardSummary = (workerId: string): DashboardSummary => {
 
 type ProfileUpdate = Partial<Pick<User, "name" | "email" | "role" | "department">>;
 
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
 /** Update a worker's editable profile fields. Never returns the stored password. */
 export const updateWorkerProfile = (userId: string, data: ProfileUpdate) => {
   const userIndex = users.findIndex((user) => user.id === userId);
   if (userIndex === -1) return null;
-  const { name, email, role, department } = { ...users[userIndex], ...data };
+  const { name, role, department } = { ...users[userIndex], ...data };
+  const email = normalizeEmail(data.email ?? users[userIndex].email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (users.some((user) => user.id !== userId && normalizeEmail(user.email) === email)) {
+    return null;
+  }
   users[userIndex] = { ...users[userIndex], name, email, role, department };
   return { id: userId, name, email, role, department };
 };

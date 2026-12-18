@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { demoStore } from "@/lib/mock-db";
+import { demoStore, normalizeEmail } from "@/lib/mock-db";
 import { AuthSession, User } from "@/types";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 
@@ -9,7 +9,7 @@ const { users, sessions } = demoStore;
 const SESSION_COOKIE = SESSION_COOKIE_NAME;
 
 export const findUserByEmail = (email: string) =>
-  users.find((user) => user.email === email);
+  users.find((user) => normalizeEmail(user.email) === normalizeEmail(email));
 
 export const verifyCredentials = (email: string, password: string) => {
   const user = findUserByEmail(email);

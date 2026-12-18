@@ -83,7 +83,7 @@ npm run dev          # http://localhost:3000
 | `/api/auth/login` | POST | – | Sets the session cookie |
 | `/api/auth/logout` | POST | – | Clears the session |
 | `/api/invoices` | GET, POST | Session | POST validates required fields, GST (0–100), and line items; line amounts and totals are recomputed on the server |
-| `/api/profile` | POST | Session | Only `name`, `email`, `role`, `department` can be changed; the password is never returned |
+| `/api/profile` | POST | Session | Only `name`, `email`, `role`, `department` can be changed; email must be valid and unique across workers; the password is never returned |
 | `/api/enquiry` | POST | – | Demo endpoint; returns success without storing data |
 | `/api/careers/apply` | POST | – | Demo endpoint; returns success without storing data |
 
@@ -100,4 +100,4 @@ This is a portfolio/demo project, not a production system:
 
 ## License
 
-[MIT](LICENSE) © <YOUR_NAME> · [LinkedIn](<YOUR_LINKEDIN_URL>)
+[MIT](LICENSE) © Sai Theja Thallam · [LinkedIn](https://www.linkedin.com/in/sai-theja-thallam/)

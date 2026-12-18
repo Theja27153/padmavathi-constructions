@@ -31,7 +31,12 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      setMessage(response.ok ? "Profile saved successfully." : "Unable to save profile.");
+      if (response.ok) {
+        setMessage("Profile saved successfully.");
+      } else {
+        const result = await response.json();
+        setMessage(result.message ?? "Unable to save profile.");
+      }
     } catch {
       setMessage("Unable to save profile.");
     } finally {

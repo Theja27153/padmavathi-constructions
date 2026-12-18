@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   const updated = updateWorkerProfile(session.user.id, updates);
   if (!updated) {
-    return NextResponse.json({ message: "Unable to update profile" }, { status: 400 });
+    return NextResponse.json({ message: "Unable to update profile. Check that the email is valid and not already in use." }, { status: 400 });
   }
 
   return NextResponse.json({ user: updated });

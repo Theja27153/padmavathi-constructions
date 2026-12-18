@@ -40,6 +40,13 @@ describe("validateInvoiceInput + createInvoice", () => {
 });
 
 describe("updateWorkerProfile", () => {
+  it("rejects another worker's email even with different letter case", () => {
+    expect(updateWorkerProfile("worker-001", { email: " SRILATHA@PADMAVATHI.CO " })).toBeNull();
+    expect(updateWorkerProfile("worker-001", { email: "not-an-email" })).toBeNull();
+    const updated = updateWorkerProfile("worker-001", { email: " HARSHA@PADMAVATHI.CO " });
+    expect(updated?.email).toBe("harsha@padmavathi.co");
+  });
+
   it("never returns the stored password", () => {
     const updated = updateWorkerProfile("worker-001", { department: "Site Ops" });
     expect(updated).not.toBeNull();
