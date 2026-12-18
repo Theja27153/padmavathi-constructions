@@ -1,11 +1,11 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { users } from "@/data/users";
+import { demoStore } from "@/lib/mock-db";
 import { AuthSession, User } from "@/types";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 
 const SESSION_DURATION_HOURS = 8;
-const sessions = new Map<string, AuthSession>();
+const { users, sessions } = demoStore;
 const SESSION_COOKIE = SESSION_COOKIE_NAME;
 
 export const findUserByEmail = (email: string) =>
@@ -54,12 +54,14 @@ export const getSession = async (): Promise<AuthSession | null> => {
   const session = sessions.get(token);
 
   if (!session || session.expiresAt < Date.now()) {
-    cookieStore.delete(SESSION_COOKIE);
     sessions.delete(token);
     return null;
   }
 
-  return session;
+  const user = users.find((candidate) => candidate.id === session.user.id);
+  if (!user) return null;
+  const { id, name, email, role, department } = user;
+  return { ...session, user: { id, name, email, role, department } };
 };
 
 export const destroySession = async () => {

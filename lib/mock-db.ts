@@ -1,18 +1,33 @@
 import crypto from "crypto";
 import { invoices as seedInvoices } from "@/data/invoices";
-import { users } from "@/data/users";
-import { DashboardSummary, Invoice, InvoiceItem, User } from "@/types";
+import { users as seedUsers } from "@/data/users";
+import { AuthSession, DashboardSummary, Invoice, InvoiceItem, User } from "@/types";
 import { generateInvoiceNumber } from "./utils";
 
-let invoicesStore = [...seedInvoices];
+// Route handlers and server components are compiled into separate bundles.
+// Keep their demo data in one process-wide store.
+const globals = globalThis as typeof globalThis & {
+  padmavathiDemoStore?: {
+    invoices: Invoice[];
+    users: User[];
+    sessions: Map<string, AuthSession>;
+  };
+};
+
+export const demoStore = globals.padmavathiDemoStore ??= {
+  invoices: [...seedInvoices],
+  users: seedUsers.map((user) => ({ ...user })),
+  sessions: new Map<string, AuthSession>(),
+};
+const users = demoStore.users;
 
 export const listInvoices = (workerId?: string) =>
   workerId
-    ? invoicesStore.filter((invoice) => invoice.workerId === workerId)
-    : invoicesStore;
+    ? demoStore.invoices.filter((invoice) => invoice.workerId === workerId)
+    : demoStore.invoices;
 
 export const getInvoiceById = (id: string) =>
-  invoicesStore.find((invoice) => invoice.id === id);
+  demoStore.invoices.find((invoice) => invoice.id === id);
 
 export type InvoiceInput = {
   clientName: string;
@@ -99,7 +114,7 @@ export const createInvoice = (payload: InvoiceInput & { workerId: string }) => {
   const total = Math.round(subtotal * (1 + payload.gstRate / 100));
   const invoice: Invoice = {
     id: crypto.randomUUID(),
-    number: generateInvoiceNumber(invoicesStore.length),
+    number: generateInvoiceNumber(demoStore.invoices.length),
     status: "Pending",
     notes: "Submitted via worker portal",
     ...payload,
@@ -108,7 +123,7 @@ export const createInvoice = (payload: InvoiceInput & { workerId: string }) => {
     total,
   };
 
-  invoicesStore = [invoice, ...invoicesStore];
+  demoStore.invoices = [invoice, ...demoStore.invoices];
   return invoice;
 };
 

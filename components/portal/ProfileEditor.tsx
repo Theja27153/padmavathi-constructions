@@ -10,7 +10,6 @@ interface ProfileEditorProps {
     email: string;
     role: string;
     department: string;
-    phone?: string;
   };
 }
 
@@ -26,13 +25,18 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
     event.preventDefault();
     setIsSaving(true);
     setMessage("");
-    const response = await fetch("/api/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
-    });
-    setIsSaving(false);
-    setMessage(response.ok ? "Profile saved successfully." : "Unable to save profile.");
+    try {
+      const response = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      setMessage(response.ok ? "Profile saved successfully." : "Unable to save profile.");
+    } catch {
+      setMessage("Unable to save profile.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -75,14 +79,6 @@ export const ProfileEditor = ({ initialData }: ProfileEditorProps) => {
             id="department"
             value={formData.department}
             onChange={(event) => handleChange("department", event.target.value)}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
-          />
-        </FormField>
-        <FormField label="Phone number" htmlFor="phone">
-          <input
-            id="phone"
-            value={formData.phone ?? ""}
-            onChange={(event) => handleChange("phone", event.target.value)}
             className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[var(--color-burgundy)]"
           />
         </FormField>

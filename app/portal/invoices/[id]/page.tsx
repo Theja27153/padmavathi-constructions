@@ -1,13 +1,18 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
 import { getInvoiceById } from "@/lib/mock-db";
 import { formatCurrency } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/Button";
+import { PrintInvoiceButton } from "@/components/portal/PrintInvoiceButton";
 
-export default function InvoiceDetailPage({ params }: { params: { id: string } }) {
-  const invoice = getInvoiceById(params.id);
-  if (!invoice) notFound();
+export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  const { id } = await params;
+  const invoice = getInvoiceById(id);
+  if (!invoice || invoice.workerId !== session.user.id) notFound();
 
   return (
     <div className="space-y-6">
@@ -17,10 +22,8 @@ export default function InvoiceDetailPage({ params }: { params: { id: string } }
           <h1 className="text-3xl font-semibold text-slate-900">{invoice.number}</h1>
           <p className="text-sm text-slate-500">{invoice.clientName}</p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="secondary" size="md" disabled>
-            Download as PDF (soon)
-          </Button>
+        <div className="flex gap-3 print:hidden">
+          <PrintInvoiceButton />
           <Link href="/portal/invoices">
             <Button size="md">Back to list</Button>
           </Link>

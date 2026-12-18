@@ -8,7 +8,7 @@ A Next.js app with two parts: a public company website and a login-protected wor
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 [![CI](https://github.com/Theja27153/padmavathi-constructions/actions/workflows/ci.yml/badge.svg)](https://github.com/Theja27153/padmavathi-constructions/actions/workflows/ci.yml)
 
-**Live demo:** <YOUR_DEMO_URL>
+A local demo is available with the setup below.
 
 | Public site | Worker portal login |
 | --- | --- |
@@ -23,7 +23,7 @@ A Next.js app with two parts: a public company website and a login-protected wor
 **Worker portal** (`/portal/*`)
 - Email/password sign-in with an HTTP-only session cookie; `middleware.ts` redirects signed-out users to `/login`
 - Dashboard with invoice counts by status and recent invoices
-- Invoice list, printable invoice detail view, and a create form with line items and GST
+- Invoice list, worker-scoped invoice detail view with browser Print / Save PDF, and a create form with line items and GST
 - Editable profile
 
 ## Tech stack
