@@ -8,7 +8,9 @@ A deployable portfolio demonstration combining a public multi-sector company web
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 [![CI](https://github.com/Theja27153/padmavathi-constructions/actions/workflows/ci.yml/badge.svg)](https://github.com/Theja27153/padmavathi-constructions/actions/workflows/ci.yml)
 
-A local demo is available with the setup below.
+**Live demo** · [Open the website](https://padmavathi-constructions.vercel.app/) · [Try the worker portal](https://padmavathi-constructions.vercel.app/login)
+
+The hosted portfolio sandbox uses sample data and requires no registration.
 
 | Public site | Worker portal login |
 | --- | --- |

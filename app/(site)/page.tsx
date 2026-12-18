@@ -46,6 +46,7 @@ export default function HomePage() {
                     <p className="text-2xl font-semibold text-slate-900">Trusted operator</p>
                   </div>
                 </div>
+                <p className="text-xs text-slate-500">Illustrative operating metrics</p>
                 <div className="grid gap-4 md:grid-cols-2">
                   {[
                     { label: "Sectors managed", value: "6+" },
@@ -117,7 +118,7 @@ export default function HomePage() {
           <SectionIntro
             eyebrow="Case Studies"
             title="Measurable impact across sectors"
-            description="Representative highlights from recent engagements."
+            description="Illustrative project examples and sample outcomes for this portfolio demonstration."
           />
           <div className="grid gap-6 md:grid-cols-3">
             {caseStudies.map((project) => (
