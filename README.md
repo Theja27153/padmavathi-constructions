@@ -57,7 +57,7 @@ proxy.ts         Portal route protection
 
 ## Getting started
 
-Requires Node.js 22.12+ (Node 22.x is the supported deployment target).
+Requires Node.js 22.12+ (Node 22.x and 24.x are supported deployment targets).
 
 ```bash
 npm ci
@@ -100,6 +100,17 @@ There is no database or external application service. The deployment secret is r
 npm run build
 DEMO_SESSION_SECRET="$(openssl rand -hex 32)" npm start
 ```
+
+### Deploy on AWS Amplify Gen 3
+
+This project uses the Amplify Basic plan and the Next.js adapter declared in `amplify.jsonc`. The cloud build and runtime use Node.js 24. The application requires no separate AWS backend, database, S3 bucket or paid integration.
+
+1. Configure the AWS CLI for your own Amplify-enabled account and select the Basic plan.
+2. Create or connect the app using `amplify.jsonc` and set `DEMO_SESSION_SECRET` as a sensitive server-only environment variable in each environment you deploy.
+3. Generate a different random 32-byte secret for each environment. Never commit it or expose it to client code.
+4. Deploy to preview, verify the guest sign-in, invoice creation and reload, isolation, and logout, then promote or deploy the reviewed code to production.
+
+The application continues to support Vercel with the default Next.js build command.
 
 ### Session architecture
 
