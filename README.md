@@ -8,7 +8,7 @@ A deployable portfolio demonstration combining a public multi-sector company web
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 [![CI](https://github.com/Theja27153/padmavathi-constructions/actions/workflows/ci.yml/badge.svg)](https://github.com/Theja27153/padmavathi-constructions/actions/workflows/ci.yml)
 
-**Live demo** · [Open the website](https://padmavathi-constructions.vercel.app/) · [Try the worker portal](https://padmavathi-constructions.vercel.app/login)
+**Live demo** · [Open the website](https://padmavathi-constructions.amplify.app/) · [Try the worker portal](https://padmavathi-constructions.amplify.app/login)
 
 The hosted portfolio sandbox uses sample data and requires no registration.
 
@@ -141,7 +141,7 @@ All POST routes return `400` for malformed JSON.
 
 ## Verification
 
-`npm run lint`, `npm test`, and `npm run build` check code quality, invoice calculations and validation, session encryption/tampering/expiry, and state isolation. `npm audit` checks dependency advisories. CI runs lint, unit tests, build and the audit on Node.js 22. Dependabot proposes grouped dependency updates for review. The production deployment targets Node 22 as well.
+`npm run lint`, `npm test`, and `npm run build` check code quality, invoice calculations and validation, session encryption/tampering/expiry, and state isolation. `npm audit` checks dependency advisories. CI runs lint, unit tests, the build, and the audit on Node.js 22 and 24. Dependabot proposes grouped dependency updates for review. Amplify runs on Node.js 24.
 
 ## Limitations
 
