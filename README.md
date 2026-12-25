@@ -108,7 +108,7 @@ This project uses the Amplify Basic plan and the Next.js adapter declared in `am
 1. Configure the AWS CLI for your own Amplify-enabled account and select the Basic plan.
 2. Create or connect the app using `amplify.jsonc` and set `DEMO_SESSION_SECRET` as a sensitive server-only environment variable in each environment you deploy.
 3. Generate a different random 32-byte secret for each environment. Never commit it or expose it to client code.
-4. Deploy to preview, verify the guest sign-in, invoice creation and reload, isolation, and logout, then promote or deploy the reviewed code to production.
+4. Deploy to preview and verify guest sign-in, invoice creation, reload, isolation, and logout. Push the reviewed changes to `main` to trigger the Amplify production deployment. After it finishes, repeat those checks on the live demo.
 
 The application continues to support Vercel with the default Next.js build command.
 
