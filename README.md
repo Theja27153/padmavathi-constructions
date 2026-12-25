@@ -110,7 +110,7 @@ This project uses the Amplify Basic plan and the Next.js adapter declared in `am
 3. Generate a different random 32-byte secret for each environment. Never commit it or expose it to client code.
 4. Deploy to preview and verify guest sign-in, invoice creation, reload, isolation, and logout. Push the reviewed changes to `main` to trigger the Amplify production deployment. After it finishes, repeat those checks on the live demo.
 
-The application continues to support Vercel with the default Next.js build command.
+AWS Amplify is the only automatic deployment target for this repository. The previous Vercel deployment remains available as a snapshot.
 
 ### Session architecture
 
